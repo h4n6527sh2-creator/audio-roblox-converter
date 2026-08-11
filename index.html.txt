@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Audio Converter → Auto Upload Roblox</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            background: #0b0d14;
+            font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+            color: #e8edf5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+        }
+        .container {
+            max-width: 720px;
+            width: 100%;
+            background: #141822;
+            border-radius: 28px;
+            padding: 24px 18px 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.7);
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 2px;
+        }
+        h1 small {
+            font-size: 12px;
+            font-weight: 400;
+            color: #8892b0;
+            margin-left: auto;
+        }
+        .sub {
+            color: #8892b0;
+            font-size: 13px;
+            margin-bottom: 18px;
+            border-left: 3px solid #2d8cff;
+            padding-left: 12px;
+        }
+        .card {
+            background: #1c212e;
+            border-radius: 16px;
+            padding: 16px 18px;
+            margin-bottom: 14px;
+            border: 1px solid #2a3040;
+        }
+        label {
+            display: block;
+            font-weight: 500;
+            font-size: 13px;
+            color: #bcc3d9;
+            margin-bottom: 4px;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            background: #0b0d14;
+            border: 1px solid #2a3040;
+            border-radius: 12px;
+            color: #e8edf5;
+            font-size: 15px;
+            transition: 0.2s;
+        }
+        input:focus {
+            outline: none;
+            border-color: #2d8cff;
+            box-shadow: 0 0 0 3px rgba(45,140,255,0.15);
+        }
+        input[type="file"] {
+            padding: 10px;
+        }
+        input[type="file"]::file-selector-button {
+            background: #2d8cff;
+            border: none;
+            border-radius: 8px;
+            padding: 6px 16px;
+            color: #fff;
+            font-weight: 600;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+        .row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .row .col {
+            flex: 1;
+            min-width: 120px;
+        }
+        .badge {
+            display: inline-block;
+            background: #1f2a44;
+            padding: 4px 14px;
+            border-radius: 40px;
+            font-size: 13px;
+            color: #8aa4ff;
+            margin-top: 4px;
+        }
+        .preview-box {
+            background: #0b0d14;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .preview-box audio {
+            flex: 1;
+            min-width: 160px;
+            height: 40px;
+        }
+        .btn {
+            background: #2d8cff;
+            border: none;
+            border-radius: 40px;
+            padding: 11px 22px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            justify-content: center;
+            width: auto;
+        }
+        .btn:hover { background: #3f9aff; transform: scale(1.01); }
+        .btn-secondary { background: #2a3040; }
+        .btn-secondary:hover { background: #3a4055; }
+        .btn-success { background: #10b981; }
+        .btn-success:hover { background: #34d399; }
+        .btn-danger { background: #ef4444; }
+        .btn-danger:hover { background: #f87171; }
+        .btn:disabled { opacity: 0.5; pointer-events: none; }
+        .btn-block { width: 100%; justify-content: center; }
+        .btn-flex { flex: 1; }
+        .script-output {
+            background: #0b0d14;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-all;
+            border: 1px solid #1f2636;
+            max-height: 180px;
+            overflow-y: auto;
+            margin-top: 6px;
+        }
+        .copy-btn {
+            background: transparent;
+            border: 1px solid #3a4055;
+            border-radius: 8px;
+            padding: 4px 14px;
+            color: #bcc3d9;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .copy-btn:hover { border-color: #2d8cff; color: #fff; }
+        .status-text {
+            font-size: 13px;
+            color: #8892b0;
+            margin-top: 4px;
+        }
+        .flex { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .flex-grow { flex: 1; min-width: 140px; }
+        .mt-1 { margin-top: 6px; }
+        .mb-1 { margin-bottom: 6px; }
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1c212e;
+            border: 1px solid #2a3040;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-size: 13px;
+            color: #e8edf5;
+            opacity: 0;
+            transition: 0.3s;
+            pointer-events: none;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+            max-width: 92%;
+            text-align: center;
+            z-index: 999;
+        }
+        .toast.show { opacity: 1; }
+        .toast.success { border-color: #10b981; }
+        .toast.error { border-color: #ef4444; }
+        .toast.warning { border-color: #f59e0b; }
+        hr { border: none; border-top: 1px solid #1f2636; margin: 16px 0 10px; }
+        .footer-note {
+            font-size: 11px;
+            color: #5a6480;
+            text-align: center;
+            margin-top: 8px;
+        }
+        /* Full screen fix */
+        .container { min-height: 90vh; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <h1>
+        🎧 Audio Converter
+        <small>Auto Upload Roblox</small>
+    </h1>
+    <div class="sub">
+        Upload file / link / YouTube → speed-up → upload otomatis ke Roblox
+    </div>
+
+    <!-- ===== API KEY & UNIVERSE ID ===== -->
+    <div class="card">
+        <label>🔑 Roblox Open Cloud API Key</label>
+        <input type="password" id="apiKeyInput" placeholder="Masukkan API Key dari Creator Dashboard" />
+        <label style="margin-top:10px;">🎮 Universe ID (Game ID)</label>
+        <input type="text" id="universeIdInput" placeholder="Contoh: 1234567890" />
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-flex" id="saveCredsBtn">💾 Simpan</button>
+            <button class="btn btn-secondary btn-flex" id="clearCredsBtn">🗑️ Hapus</button>
+        </div>
+    </div>
+
+    <!-- ===== UPLOAD FILE ===== -->
+    <div class="card">
+        <label>📂 Upload file (MP3 / MP4 / WAV / OGG)</label>
+        <input type="file" id="fileInput" accept=".mp3,.mp4,.wav,.m4a,.ogg" />
+        <div id="fileInfo" class="status-text">Belum ada file</div>
+    </div>
+
+    <!-- ===== URL / LINK ===== -->
+    <div class="card">
+        <label>🔗 Atau masukkan link audio / YouTube</label>
+        <div class="flex">
+            <input type="text" id="urlInput" placeholder="https://www.youtube.com/watch?v=... atau https://...mp3" class="flex-grow" />
+            <button class="btn btn-secondary" id="loadUrlBtn">⬇️ Muat</button>
+        </div>
+        <div id="urlStatus" class="status-text">Tempel link lalu klik Muat</div>
+    </div>
+
+    <!-- ===== SPEED ===== -->
+    <div class="card">
+        <div class="row">
+            <div class="col">
+                <label>⚡ Speed di web (×)</label>
+                <input type="number" id="speedInput" step="0.05" min="1.0" max="4.0" value="2.30" />
+            </div>
+            <div class="col">
+                <label>🎯 PlaybackSpeed Roblox</label>
+                <div class="badge" style="margin-top:10px; display:block; text-align:center; font-size:18px;">
+                    <span id="gameSpeedDisplay">0.435</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== PREVIEW ===== -->
+    <div class="card">
+        <label>👂 Preview hasil speed-up</label>
+        <div class="preview-box">
+            <audio id="audioPreview" controls></audio>
+            <span id="previewInfo" class="status-text">Belum ada audio</span>
+        </div>
+        <div style="margin-top:8px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-secondary btn-flex" id="previewBtn">▶️ Preview</button>
+            <button class="btn btn-secondary btn-flex" id="resetPreviewBtn">⏹️ Reset</button>
+        </div>
+    </div>
+
+    <!-- ===== UPLOAD TO ROBLOX ===== -->
+    <div class="card">
+        <button class="btn btn-success btn-block" id="uploadBtn">
+            ☁️ Upload ke Roblox
+        </button>
+        <div id="uploadStatus" class="status-text">Siap upload</div>
+    </div>
+
+    <!-- ===== SCRIPT OUTPUT ===== -->
+    <div class="card">
+        <div class="flex" style="justify-content:space-between;">
+            <label>📋 Script Roblox siap pakai</label>
+            <button class="copy-btn" id="copyScriptBtn">📄 Copy</button>
+        </div>
+        <div class="script-output" id="scriptOutput">
+-- Audio anti-copyright
+-- Web speed: 2.30x → Game speed: 0.4350
+
+local sound = Instance.new("Sound")
+sound.SoundId = "rbxassetid://[ID_ANDROMEDA]"
+sound.PlaybackSpeed = 0.4350
+sound.Volume = 1
+sound.Parent = workspace
+sound:Play()
+        </div>
+    </div>
+
+    <hr />
+    <div class="footer-note">
+        🔒 API Key disimpan di localStorage browser. Tidak dikirim ke server manapun.<br />
+        Audio diproses 100% di lokal. YouTube pakai API eksternal (Cobalt).
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function() {
+    'use strict';
+
+    // ===== DOM =====
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const universeIdInput = document.getElementById('universeIdInput');
+    const saveCredsBtn = document.getElementById('saveCredsBtn');
+    const clearCredsBtn = document.getElementById('clearCredsBtn');
+    const fileInput = document.getElementById('fileInput');
+    const fileInfo = document.getElementById('fileInfo');
+    const urlInput = document.getElementById('urlInput');
+    const loadUrlBtn = document.getElementById('loadUrlBtn');
+    const urlStatus = document.getElementById('urlStatus');
+    const speedInput = document.getElementById('speedInput');
+    const gameSpeedDisplay = document.getElementById('gameSpeedDisplay');
+    const audioPreview = document.getElementById('audioPreview');
+    const previewInfo = document.getElementById('previewInfo');
+    const previewBtn = document.getElementById('previewBtn');
+    const resetPreviewBtn = document.getElementById('resetPreviewBtn');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadStatus = document.getElementById('uploadStatus');
+    const scriptOutput = document.getElementById('scriptOutput');
+    const copyScriptBtn = document.getElementById('copyScriptBtn');
+    const toast = document.getElementById('toast');
+
+    // ===== State =====
+    let currentAudioBlob = null;
+    let currentFileName = 'audio.mp3';
+    let assetId = '[ID_ANDROMEDA]';
+    let isUploading = false;
+
+    // ===== Toast =====
+    let toastTimer = null;
+    function showToast(msg, type = 'info', duration = 3000) {
+        toast.textContent = msg;
+        toast.className = 'toast show ' + type;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.className = 'toast'; }, duration);
+    }
+
+    // ===== Credentials =====
+    function loadCredentials() {
+        try {
+            const saved = localStorage.getItem('roblox_audio_creds');
+            if (saved) {
+                const data = JSON.parse(saved);
+                if (data.apiKey) apiKeyInput.value = data.apiKey;
+                if (data.universeId) universeIdInput.value = data.universeId;
+            }
+        } catch (e) {}
+    }
+    loadCredentials();
+
+    function saveCredentials() {
+        const apiKey = apiKeyInput.value.trim();
+        const universeId = universeIdInput.value.trim();
+        if (!apiKey || !universeId) {
+            showToast('❌ API Key dan Universe ID wajib diisi.', 'error');
+            return;
+        }
+        try {
+            localStorage.setItem('roblox_audio_creds', JSON.stringify({ apiKey, universeId }));
+            showToast('✅ Credentials disimpan!', 'success');
+        } catch (e) {
+            showToast('❌ Gagal simpan: ' + e.message, 'error');
+        }
+    }
+
+    function clearCredentials() {
+        localStorage.removeItem('roblox_audio_creds');
+        apiKeyInput.value = '';
+        universeIdInput.value = '';
+        showToast('🗑️ Credentials dihapus.', 'warning');
+    }
+
+    saveCredsBtn.addEventListener('click', saveCredentials);
+    clearCredsBtn.addEventListener('click', clearCredentials);
+
+    // ===== Speed =====
+    function updateSpeedDisplay() {
+        const speed = parseFloat(speedInput.value) || 2.3;
+        const gameSpeed = (1 / speed);
+        gameSpeedDisplay.textContent = gameSpeed.toFixed(4);
+        updateScript();
+    }
+    speedInput.addEventListener('input', updateSpeedDisplay);
+    updateSpeedDisplay();
+
+    // ===== Update Script =====
+    function updateScript() {
+        const speed = parseFloat(speedInput.value) || 2.3;
+        const gameSpeed = (1 / speed).toFixed(4);
+        const script = `-- Audio anti-copyright
+-- Web speed: ${speed}x → Game speed: ${gameSpeed}
+
+local sound = Instance.new("Sound")
+sound.SoundId = "rbxassetid://${assetId}"
+sound.PlaybackSpeed = ${gameSpeed}
+sound.Volume = 1
+sound.Parent = workspace
+sound:Play()`;
+        scriptOutput.textContent = script;
+    }
+
+    // ===== Load File =====
+    function loadFile(file) {
+        if (!file) return;
+        currentFileName = file.name;
+        const url = URL.createObjectURL(file);
+        audioPreview.src = url;
+        fileInfo.textContent = file.name + ' (' + (file.size / 1048576).toFixed(2) + ' MB)';
+        previewInfo.textContent = file.name;
+
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            currentAudioBlob = new Blob([ev.target.result], { type: file.type || 'audio/mpeg' });
+        };
+        reader.readAsArrayBuffer(file);
+        audioPreview.playbackRate = 1.0;
+        showToast('✅ File dimuat: ' + file.name, 'success');
+        uploadStatus.textContent = 'Siap upload';
+        uploadStatus.style.color = '#8892b0';
+    }
+
+    fileInput.addEventListener('change', function() {
+        if (this.files && this.files[0]) {
+            loadFile(this.files[0]);
+        }
+    });
+
+    // ===== Load URL =====
+    loadUrlBtn.addEventListener('click', async function() {
+        const url = urlInput.value.trim();
+        if (!url) {
+            showToast('❌ Masukkan link dulu.', 'error');
+            return;
+        }
+
+        urlStatus.textContent = '⏳ Mengunduh...';
+        urlStatus.style.color = '#f59e0b';
+
+        try {
+            let downloadUrl = url;
+            let isYoutube = url.includes('youtube.com') || url.includes('youtu.be');
+
+            if (isYoutube) {
+                // Coba pakai Cobalt API
+                const videoId = url.match(/(?:v=|\/)([0-9A-Za-z_-]{11})/)?.[1];
+                if (!videoId) {
+                    throw new Error('Tidak bisa ekstrak ID YouTube');
+                }
+                showToast('⏳ Mengambil audio dari YouTube...', 'info', 5000);
+                // Cobalt API (gratis)
+                const cobaltUrl = 'https://api.cobalt.tools/api/json';
+                const response = await fetch(cobaltUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: 'https://youtu.be/' + videoId })
+                });
+                const data = await response.json();
+                if (data.status === 'success' && data.url) {
+                    downloadUrl = data.url;
+                } else {
+                    throw new Error('Gagal ambil dari YouTube: ' + (data.text || 'unknown'));
+                }
+            }
+
+            // Download audio
+            const fetchResp = await fetch(downloadUrl);
+            if (!fetchResp.ok) throw new Error('Gagal download: ' + fetchResp.status);
+
+            const blob = await fetchResp.blob();
+            const ext = downloadUrl.split('.').pop().split('?')[0] || 'mp3';
+            const fileName = 'audio_' + Date.now() + '.' + ext;
+
+            const file = new File([blob], fileName, { type: blob.type || 'audio/mpeg' });
+            loadFile(file);
+
+            // Trigger file input
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            fileInput.files = dataTransfer.files;
+            fileInput.dispatchEvent(new Event('change'));
+
+            urlStatus.textContent = '✅ Berhasil dimuat dari link: ' + fileName;
+            urlStatus.style.color = '#10b981';
+            showToast('✅ Audio dari link berhasil dimuat', 'success');
+        } catch (err) {
+            urlStatus.textContent = '❌ Gagal: ' + err.message;
+            urlStatus.style.color = '#ef4444';
+            showToast('❌ Gagal muat link: ' + err.message, 'error');
+        }
+    });
+
+    // ===== Preview =====
+    previewBtn.addEventListener('click', function() {
+        if (!audioPreview.src) {
+            showToast('❌ Belum ada audio.', 'error');
+            return;
+        }
+        const speed = parseFloat(speedInput.value) || 2.3;
+        audioPreview.playbackRate = speed;
+        audioPreview.currentTime = 0;
+        audioPreview.play().catch(() => {});
+        showToast('▶️ Preview speed ' + speed.toFixed(2) + 'x', 'info', 1500);
+    });
+
+    resetPreviewBtn.addEventListener('click', function() {
+        audioPreview.pause();
+        audioPreview.currentTime = 0;
+        audioPreview.playbackRate = 1.0;
+        showToast('⏹️ Reset', 'info', 1200);
+    });
+
+    // ===== Upload ke Roblox =====
+    async function uploadToRoblox() {
+        if (isUploading) return;
+
+        const apiKey = apiKeyInput.value.trim();
+        const universeId = universeIdInput.value.trim();
+
+        if (!apiKey) { showToast('❌ Masukkan API Key.', 'error'); return; }
+        if (!universeId) { showToast('❌ Masukkan Universe ID.', 'error'); return; }
+        if (!currentAudioBlob) { showToast('❌ Upload audio dulu.', 'error'); return; }
+
+        isUploading = true;
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = '⏳ Uploading...';
+        uploadStatus.textContent = '⏳ Mengupload ke Roblox...';
+        uploadStatus.style.color = '#f59e0b';
+
+        try {
+            // Speed manipulation via Web Audio
+            const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const arrayBuffer = await currentAudioBlob.arrayBuffer();
+            const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+
+            const speed = parseFloat(speedInput.value) || 2.3;
+            const newLength = Math.floor(audioBuffer.length / speed);
+            const newBuffer = audioCtx.createBuffer(
+                audioBuffer.numberOfChannels,
+                newLength,
+                audioBuffer.sampleRate
+            );
+
+            for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
+                const src = audioBuffer.getChannelData(ch);
+                const dst = newBuffer.getChannelData(ch);
+                for (let i = 0; i < newLength; i++) {
+                    const srcIndex = Math.floor(i * speed);
+                    if (srcIndex < src.length) dst[i] = src[srcIndex];
+                }
+            }
+
+            // Convert to WAV
+            const wavBlob = await audioBufferToWav(newBuffer);
+            const formData = new FormData();
+            const ext = currentFileName.split('.').pop().toLowerCase();
+            const uploadName = currentFileName.replace(/\.[^.]+$/, '') + '_sped.' + (ext === 'mp4' ? 'mp3' : ext);
+            formData.append('file', wavBlob, uploadName);
+
+            const response = await fetch(`https://apis.roblox.com/assets/v1/assets?universeId=${universeId}`, {
+                method: 'POST',
+                headers: { 'x-api-key': apiKey },
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (response.ok && result.assetId) {
+                assetId = result.assetId;
+                updateScript();
+                uploadStatus.textContent = '✅ Berhasil! Asset ID: ' + assetId;
+                uploadStatus.style.color = '#10b981';
+                showToast('✅ Asset ID: ' + assetId, 'success', 5000);
+                try {
+                    await navigator.clipboard.writeText(assetId.toString());
+                    showToast('📋 Asset ID di-copy!', 'success', 3000);
+                } catch (e) {}
+            } else {
+                let errMsg = result.message || result.error || 'Gagal upload';
+                if (result.errors && result.errors.length) {
+                    errMsg = result.errors.map(e => e.message || e).join(', ');
+                }
+                uploadStatus.textContent = '❌ Gagal: ' + errMsg;
+                uploadStatus.style.color = '#ef4444';
+                showToast('❌ ' + errMsg, 'error', 5000);
+            }
+
+        } catch (err) {
+            uploadStatus.textContent = '❌ Error: ' + err.message;
+            uploadStatus.style.color = '#ef4444';
+            showToast('❌ ' + err.message, 'error', 5000);
+        }
+
+        isUploading = false;
+        uploadBtn.disabled = false;
+        uploadBtn.textContent = '☁️ Upload ke Roblox';
+    }
+
+    // ===== WAV Converter =====
+    function audioBufferToWav(buffer) {
+        return new Promise((resolve) => {
+            const numChannels = buffer.numberOfChannels;
+            const sampleRate = buffer.sampleRate;
+            const format = 1; // PCM
+            const bitDepth = 16;
+            const bytesPerSample = bitDepth / 8;
+            const blockAlign = numChannels * bytesPerSample;
+            const dataSize = buffer.length * numChannels * bytesPerSample;
+            const headerSize = 44;
+            const totalSize = headerSize + dataSize;
+
+            const arrayBuffer = new ArrayBuffer(totalSize);
+            const view = new DataView(arrayBuffer);
+
+            function writeString(offset, str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            }
+
+            writeString(0, 'RIFF');
+            view.setUint32(4, totalSize - 8, true);
+            writeString(8, 'WAVE');
+            writeString(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, format, true);
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, sampleRate * blockAlign, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitDepth, true);
+            writeString(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let pos = 44;
+            for (let i = 0; i < buffer.length; i++) {
+                for (let ch = 0; ch < numChannels; ch++) {
+                    const sample = Math.max(-1, Math.min(1, buffer.getChannelData(ch)[i]));
+                    const int16 = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+                    view.setInt16(pos, int16, true);
+                    pos += 2;
+                }
+            }
+            resolve(new Blob([arrayBuffer], { type: 'audio/wav' }));
+        });
+    }
+
+    uploadBtn.addEventListener('click', uploadToRoblox);
+
+    // ===== Copy Script =====
+    copyScriptBtn.addEventListener('click', function() {
+        const text = scriptOutput.textContent;
+        if (!text) { showToast('❌ Tidak ada script.', 'error'); return; }
+        navigator.clipboard.writeText(text).then(() => {
+            showToast('📄 Script dicopy!', 'success');
+        }).catch(() => {
+            const range = document.createRange();
+            range.selectNode(scriptOutput);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            document.execCommand('copy');
+            window.getSelection().removeAllRanges();
+            showToast('📄 Script dicopy!', 'success');
+        });
+    });
+
+    // ===== Init =====
+    updateScript();
+    showToast('🎵 Siap! Upload file / link / YouTube, lalu upload ke Roblox.', 'info', 4000);
+
+})();
+</script>
+</body>
+</html>
